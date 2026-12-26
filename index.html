@@ -52,6 +52,14 @@
     <p class="big"><span id="hs-nom">Séance complète</span> <small id="hs-etat">à faire</small></p>
     <p class="muted" id="hs-detail"></p>
     <a class="btn" href="#seance" id="hs-go">Ouvrir la séance</a>
+    <p class="muted" id="hs-demain" hidden></p>
+  </article>
+
+  <article class="card done-card" id="sauv-card" hidden>
+    <h3>Sauvegarde</h3>
+    <p class="muted" id="sauv-txt"></p>
+    <button class="btn" type="button" id="sauv-btn">Enregistrer une sauvegarde</button>
+    <p class="muted" id="sauv-msg" role="status"></p>
   </article>
 
   <article class="card">
@@ -261,6 +269,7 @@
       <button class="btn ghost wide" type="button" id="restore-btn">Restaurer une sauvegarde</button>
       <input type="file" id="restore-file" accept=".json,application/json" hidden>
       <p class="muted" id="backup-msg" role="status"></p>
+      <p class="muted" id="sauv-date"></p>
     </div>
     <p class="muted" id="version" hidden></p>
   </article>

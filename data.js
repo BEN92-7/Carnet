@@ -7,6 +7,8 @@ window.CARNET = (function () {
   var HOTEL = {
     nom: 'Hôtel',
     ordre: ['full', 'cardio'],
+    // Le séjour : dix jours à partir du 24 décembre 2026, footing léger aux jours 2, 4, 6 et 9, séance complète les autres jours
+    plan: { debut: '2026-12-24', jours: 10, cardio: [2, 4, 6, 9] },
     seances: {
       full: {
         nom: 'Séance complète', court: 'Complète', duree: '60 min',

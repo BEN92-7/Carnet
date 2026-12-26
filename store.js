@@ -57,6 +57,14 @@ window.Store = (function () {
       if (s.feel && typeof s.feel === 'object') Object.keys(s.feel).forEach(function (k) {
         if (/^[a-z0-9-]{1,16}$/.test(k) && ['facile', 'bien', 'dur'].indexOf(s.feel[k]) >= 0) c.feel[k] = s.feel[k];
       });
+      if (s.reps && typeof s.reps === 'object') {
+        var rp2 = {}, nr = 0;
+        Object.keys(s.reps).forEach(function (k) {
+          var v = num(s.reps[k], 0, 200);
+          if (nr < 90 && /^[a-z0-9-]{1,16}:\d{1,2}$/.test(k) && v !== undefined && c.done[k]) { rp2[k] = Math.round(v); nr++; }
+        });
+        if (nr) c.reps = rp2;
+      }
       if (s.fini === true) c.fini = true;
       if (s.choisi === true) c.choisi = true;
       if (count(c.done) || count(c.kg) || c.fini || c.choisi) r.seance = c;
@@ -116,6 +124,8 @@ window.Store = (function () {
       else if (k === 'seance' && r.seance && typeof r.seance === 'object') {
         var s = clone(l.seance);
         ['done', 'kg', 'feel'].forEach(function (f) { s[f] = Object.assign({}, obj(r.seance[f]), obj(l.seance[f])); });
+        var rr = Object.assign({}, obj(r.seance.reps), obj(l.seance.reps));
+        if (count(rr)) s.reps = rr;
         if (r.seance.fini === true) s.fini = true;
         r.seance = s;
       } else r[k] = l[k];

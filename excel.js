@@ -64,12 +64,20 @@ window.Excel = (function () {
     const withKg = ds.filter(d => A[d].seance && Object.keys(A[d].seance.kg).length);
     T.Charges = withKg.map(d => [D(d), info(d).nom].concat(EXOS.map(e => num(A[d].seance.kg[e]))));
     T['Détail'] = [];
+    // Fourchette de répétitions de chaque exercice, variantes comprises, pour écrire « moins de 6 »
+    const exRange = {};
+    Object.keys(C.LIEUX).forEach(l => C.LIEUX[l].ordre.forEach(p => C.LIEUX[l].seances[p].blocs.forEach(b => b.ex.forEach(ex => {
+      exRange[ex.id] = L.repRange(ex);
+      if (ex.v2) { const e2 = Object.assign({}, ex, ex.v2); exRange[e2.id] = L.repRange(e2); }
+    }))));
     withKg.forEach(d => {
       const s = A[d].seance, nom = info(d).nom;
       EXOS.forEach(e => {
         if (typeof s.kg[e] !== 'number') return;
         const f = s.feel[e];
-        T['Détail'].push([D(d), nom, L.exName[e].nom, s.kg[e], L.exName[e].unit, f ? f.charAt(0).toUpperCase() + f.slice(1) : null]);
+        const rp = L.repsOf(s, e), rg = exRange[e];
+        T['Détail'].push([D(d), nom, L.exName[e].nom, s.kg[e], L.exName[e].unit, f ? f.charAt(0).toUpperCase() + f.slice(1) : null,
+          rp.length ? rp.map(x => L.repTxt(x, rg)).join(', ') : null]);
       });
     });
 

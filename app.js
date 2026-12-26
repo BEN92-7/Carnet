@@ -10,7 +10,7 @@
   const REPRISE = '2026-12-24';                 // premier jour noté, à l'hôtel
 
   // ----- Règles du programme, voir logic.js -----
-  const { toDate, addDays, diffDays, mondayOf, phases, phaseOf, isV2, variant, weekNo, planned, setsFor, sortedDays, nextSalle, defaultLieu, sessionKey, exos, stats, isDone, lastLoad, exName } = window.Logic;
+  const { toDate, addDays, diffDays, mondayOf, hotelJour, hotelProg, entreDeux, prochaine, phases, phaseOf, isV2, variant, weekNo, planned, setsFor, sortedDays, nextSalle, defaultLieu, sessionKey, exos, stats, isDone, repRange, repsOf, conseil, repTxt, lastLoad, exName } = window.Logic;
 
   // ----- Affichage des dates et des nombres -----
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -145,7 +145,22 @@
       tx.appendChild(ld);
     }
     const sw = h('div', 'sets'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Séries');
+    const rr = repRange(ex);
+    if (rr) sw.classList.add('suivi');
     for (let i = 0; i < sets; i++) {
+      if (rr) {
+        // Série comptée : on touche le nombre de répétitions atteint
+        const row = h('div', 'serie'); row.dataset.key = ex.id + ':' + i;
+        row.appendChild(h('span', 'sn num', String(i + 1)));
+        for (let n = rr.lo - 1; n <= rr.hi; n++) {
+          const b = h('button', 'rep num' + (n < rr.lo ? ' moins' : ''), n < rr.lo ? '< ' + rr.lo : String(n));
+          b.type = 'button'; b.dataset.n = String(n); b.setAttribute('aria-pressed', 'false');
+          b.setAttribute('aria-label', 'Série ' + (i + 1) + ', ' + (n < rr.lo ? 'moins de ' + rr.lo : n) + ' répétitions');
+          row.appendChild(b);
+        }
+        sw.appendChild(row);
+        continue;
+      }
       const b = h('button', 'set num', sets === 1 && !ex.reps ? 'Fait' : String(i + 1));
       b.type = 'button'; b.dataset.key = ex.id + ':' + i; b.setAttribute('aria-pressed', 'false');
       sw.appendChild(b);
@@ -198,17 +213,21 @@
       $('cons-txt').textContent = 'Ta séance enregistrée aujourd\'hui : ' + rec.nom + (doc.seance.lieu === 'salle' ? ', à la salle' : ', à l\'hôtel') +
         (st.fini ? ', terminée.' : ', ' + st.n + ' sur ' + st.total + '.') + ' Ici tu peux lire le programme, rien n\'est modifié.';
     }
-    all('#seance-list .set, #seance-list .kg, #seance-list .use, #seance-list .feel button').forEach(b => { b.disabled = cons; });
+    all('#seance-list .set, #seance-list .rep, #seance-list .kg, #seance-list .use, #seance-list .feel button').forEach(b => { b.disabled = cons; });
     all('#lieu-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lieu === k.lieu)));
     all('#prog-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.prog === k.prog)));
     let tot = 0, n = 0;
     all('#seance-list .ex').forEach(art => {
       const ex = curEx[art.dataset.ex];
       let ok = true;
-      all('.set', art).forEach(b => {
+      all('.set, .serie', art).forEach(b => {
         const on = !!s.done[b.dataset.key];
-        b.setAttribute('aria-pressed', String(on)); tot++;
+        tot++;
         if (on) n++; else ok = false;
+        if (b.classList.contains('set')) { b.setAttribute('aria-pressed', String(on)); return; }
+        const got = on && s.reps ? s.reps[b.dataset.key] : undefined;
+        b.classList.toggle('ok', on);
+        all('.rep', b).forEach(c => c.setAttribute('aria-pressed', String(typeof got === 'number' && +c.dataset.n === got)));
       });
       art.classList.toggle('all', ok);
       if (!ex.unit) return;
@@ -216,9 +235,10 @@
       if (document.activeElement !== inp) { inp.value = typeof v === 'number' ? fr(v, 2) : ''; inp.removeAttribute('aria-invalid'); }
       let txt = 'Première fois, note ta charge de départ.', sug = null;
       if (last) {
-        sug = last.feel === 'facile' ? last.kg + (ex.pas || 2.5) : last.kg;
-        txt = 'Dernière fois : ' + fr(last.kg, 2) + ' kg le ' + Ch.shortDay(last.d) +
-          (last.feel === 'facile' ? ', c\'était facile. Monte un peu.' : last.feel === 'dur' ? ', c\'était dur. Reste à cette charge.' : last.feel === 'bien' ? ', c\'était bien. Vise une répétition de plus.' : '.');
+        const cs = conseil(ex, last), rg = repRange(ex);
+        sug = cs.kg;
+        const tete = 'Dernière fois : ' + fr(last.kg, 2) + ' kg le ' + Ch.shortDay(last.d) + (last.reps.length ? ', ' + last.reps.map(x => repTxt(x, rg)).join(', ') + ' répétitions' : '');
+        txt = tete + (/\.$/.test(tete) ? '' : '.') + (cs.t ? ' ' + cs.t : '');
       }
       art.querySelector('.last').textContent = txt;
       use.hidden = !(sug !== null && typeof v !== 'number');
@@ -243,7 +263,7 @@
     const b = e.target.closest('button[data-lieu]'); if (!b) return;
     const lieu = b.dataset.lieu, d = S.today(), doc = S.day(d);
     if (viewKey().lieu === lieu) return;
-    shown = { d: d, lieu: lieu, prog: (recorded(doc) && doc.seance.lieu === lieu) ? doc.seance.prog : lieu === 'salle' ? (planned(d) || nextSalle(d)) : 'full' };
+    shown = { d: d, lieu: lieu, prog: (recorded(doc) && doc.seance.lieu === lieu) ? doc.seance.prog : lieu === 'salle' ? (planned(d) || nextSalle(d)) : hotelProg(d) };
     paintSeance();
   });
   $('prog-seg').addEventListener('click', e => {
@@ -253,8 +273,21 @@
   });
   $('seance-list').addEventListener('click', e => {
     const set = e.target.closest('.set'), use = e.target.closest('.use'), feel = e.target.closest('.feel button'), ph = e.target.closest('.ph');
-    if ((set || use || feel) && consulting()) return;
-    if (set) {
+    const rep = e.target.closest('.rep');
+    if ((set || rep || use || feel) && consulting()) return;
+    if (rep) {
+      const key = rep.parentElement.dataset.key, ex = curEx[key.split(':')[0]], nb = +rep.dataset.n;
+      let etat = '';                                   // 'nouveau' : série tout juste faite ; 'corrige' : nombre modifié ; 'retire' : série décochée
+      upSeance(s => {
+        s.reps = s.reps || {};
+        if (s.done[key] && s.reps[key] === nb) { delete s.done[key]; delete s.reps[key]; etat = 'retire'; }
+        else { etat = s.done[key] ? 'corrige' : 'nouveau'; s.done[key] = true; s.reps[key] = nb; }
+      });
+      const st = stats(S.day(S.today()), S.today());
+      if (etat === 'nouveau' && st.n === st.total) { upSeance(s => { s.fini = true; }); stopRest(); }
+      else if (etat === 'nouveau' && ex && ex.repos) startRest(ex.repos);
+      else if (etat === 'retire') stopRest();
+    } else if (set) {
       const key = set.dataset.key, ex = curEx[key.split(':')[0]];
       let on = false;
       upSeance(s => { on = !s.done[key]; if (on) s.done[key] = true; else delete s.done[key]; });
@@ -292,7 +325,7 @@
       return;
     }
     clearTimeout(swapT); b.classList.remove('arm'); b.textContent = 'Faire celle-ci à la place';
-    S.update(d, doc => { if (!doc.seance) return; doc.seance.lieu = v.lieu; doc.seance.prog = v.prog; doc.seance.done = {}; delete doc.seance.fini; });
+    S.update(d, doc => { if (!doc.seance) return; doc.seance.lieu = v.lieu; doc.seance.prog = v.prog; doc.seance.done = {}; delete doc.seance.reps; delete doc.seance.fini; });
     stopRest(); paintSeance();
   });
   let armT = null;
@@ -304,7 +337,7 @@
       return;
     }
     clearTimeout(armT); b.classList.remove('arm'); b.textContent = 'Décocher toute la séance';
-    upSeance(s => { s.done = {}; delete s.fini; });
+    upSeance(s => { s.done = {}; delete s.reps; delete s.fini; });
     stopRest(); window.scrollTo(0, 0);
   });
 
@@ -341,6 +374,12 @@
     $('mot').textContent = C.OUV[i % C.OUV.length];
     $('mot2').textContent = C.SUITE[i % C.SUITE.length] + (f.length ? ' ' + f[i % f.length] : '');
 
+    // Rappel de sauvegarde, version autonome seulement
+    const rs = cur === t ? rappelSauvegarde() : null;
+    $('sauv-card').hidden = !rs;
+    if (rs) $('sauv-txt').textContent = (rs.jamais ? 'Aucune sauvegarde depuis ' + rs.jours + ' jours.' : 'Dernière sauvegarde il y a ' + rs.jours + ' jours.') +
+      ' Tes données ne vivent que sur cet appareil : enregistre ce fichier dans Fichiers ou iCloud, ou mets ton Excel à jour.';
+
     // Bilan du pilote : visible toute la semaine du lundi où il a été fait
     const au = st.auto || {}, bl = (au.on !== false && au.bilan && au.bilan.l.length && au.bilan.d === mondayOf(t) && cur >= au.bilan.d) ? au.bilan : null;
     $('bilan-card').hidden = !bl;
@@ -352,12 +391,21 @@
 
     // Séance du jour
     const s = stats(doc, cur), se = C.LIEUX[s.key.lieu].seances[s.key.prog], isToday = cur === t;
-    const repos = !doc.seance && s.key.lieu === 'salle' && !planned(cur);
+    const libre = !doc.seance && s.key.lieu === 'hotel' && entreDeux(cur);          // séjour fini, programme pas encore commencé
+    const repos = libre || (!doc.seance && s.key.lieu === 'salle' && !planned(cur));
     $('hs-quand').textContent = isToday ? 'du jour' : 'de ce jour';
     $('hs-nom').textContent = repos ? 'Repos' : se.nom;
     $('hs-etat').textContent = repos ? '' : s.fini ? 'terminée' : s.n ? s.n + ' sur ' + s.total : isToday ? 'à faire' : 'pas faite';
-    $('hs-detail').textContent = repos ? 'Jour de récupération : marche, eau, sommeil. Prochaines séances lundi, mercredi et vendredi.' :
+    $('hs-detail').textContent = libre ? 'Le séjour est fini. Le programme à la salle démarre le lundi 11 janvier : d\'ici là, marche et dors bien.' :
+      repos ? 'Jour de récupération : marche, eau, sommeil. Prochaines séances lundi, mercredi et vendredi.' :
       (se.resume ? ((se.resume2 && s.key.lieu === 'salle' && isV2(phaseOf(cur))) ? se.resume2 : se.resume) + ', ' : '') + se.duree + (s.key.lieu === 'salle' ? ', à la salle' : ', à l\'hôtel');
+    // Ce qui t'attend ensuite : demain, ou la prochaine séance prévue
+    const nx = isToday ? prochaine(t) : null;
+    $('hs-demain').hidden = !nx;
+    if (nx) {
+      const sx = C.LIEUX[nx.lieu].seances[nx.prog], quoi = sx.nom + ', ' + sx.duree + (nx.lieu === 'salle' ? ', à la salle' : '') + '.';
+      $('hs-demain').textContent = nx.d === addDays(t, 1) ? 'Demain : ' + quoi : 'Demain : repos. Prochaine séance ' + longDay(nx.d).toLowerCase() + ' : ' + quoi;
+    }
     $('hs-go').hidden = !isToday;
     $('hs-go').textContent = repos ? 'Faire une séance quand même' : s.fini ? 'Revoir la séance' : s.n ? 'Reprendre la séance' : 'Ouvrir la séance';
 
@@ -653,6 +701,8 @@
         $('phases').appendChild(li);
       });
     }
+    const ls = lire(K_SAUV);
+    $('sauv-date').textContent = inClaude ? '' : ls ? 'Dernière sauvegarde ou mise à jour de l\'Excel : le ' + window.Auto.jour(ls) + '. Le carnet te la rappelle au bout d\'une semaine.' : 'Aucune sauvegarde pour l\'instant. Le carnet te la rappelle au bout d\'une semaine.';
     const E = window.Auto.etat();
     $('auto-btn').setAttribute('aria-pressed', String(E.on));
     $('auto-btn').textContent = E.on ? 'Pilote activé' : 'Pilote en pause';
@@ -716,16 +766,17 @@
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
   // Un bouton qui fabrique un fichier puis le remet. Si l'appareil refuse le partage après l'attente, un second appui suffit.
-  function fileButton(btn, msg, make, done) {
+  function fileButton(btn, msg, make, done, after) {
     const label = btn.textContent;
     let held = null;
     const end = t => { msg.textContent = t; btn.disabled = false; };
     const reset = () => { held = null; btn.textContent = label; };
+    const ok = () => { reset(); end(done); if (after) after(); };
     const give = file => {
-      if (saver) return saver.save({ filename: file.name, data: file }).then(() => { reset(); end(done); });
+      if (saver) return saver.save({ filename: file.name, data: file }).then(() => { ok(); });
       if (inClaude) return Promise.reject({ code: 'unavailable' });
-      if (!canShareFile(file)) { download(file); reset(); end(done); return Promise.resolve(); }
-      return navigator.share({ files: [file] }).then(() => { reset(); end(done); }, e => {
+      if (!canShareFile(file)) { download(file); ok(); return Promise.resolve(); }
+      return navigator.share({ files: [file] }).then(() => { ok(); }, e => {
         if (e && e.name === 'NotAllowedError' && held !== file) {
           held = file; btn.textContent = 'Enregistrer le fichier'; end('Fichier prêt. Touche encore le bouton pour l\'enregistrer.');
         } else if (e && e.name === 'AbortError') { reset(); end('Enregistrement annulé.'); }
@@ -744,12 +795,24 @@
       Promise.resolve().then(make).then(give).catch(fail);
     });
   }
+  // Hors de Claude, les données ne vivent que sur l'appareil : le carnet retient la date de la dernière copie mise à l'abri
+  const K_SAUV = 'carnet-sauvegarde-v1', K_DEBUT = 'carnet-debut-v1';
+  const lire = k => { try { const v = localStorage.getItem(k); return S.isDay(v) ? v : null; } catch (e) { return null; } };
+  const sauvee = () => { try { localStorage.setItem(K_SAUV, S.today()); } catch (e) {} paint(); };
+  const copie = () => new File([JSON.stringify(Object.assign({ carnet: 1, date: new Date().toISOString() }, S.exportAll()))], 'Carnet de sport - sauvegarde.json', { type: 'application/json' });
+  // Rappel : une semaine sans sauvegarde ni mise à jour de l'Excel
+  function rappelSauvegarde() {
+    if (inClaude || !Object.keys(S.all()).length) return null;
+    const t = S.today(), last = lire(K_SAUV), ref = last || lire(K_DEBUT);
+    if (!ref) { try { localStorage.setItem(K_DEBUT, t); } catch (e) {} return null; }
+    const n = diffDays(t, ref);
+    return n >= 7 ? { jours: n, jamais: !last } : null;
+  }
   fileButton($('xl-btn'), $('xl-msg'),
     () => window.Excel.build().then(blob => new File([blob], window.Excel.nom, { type: XLSX })),
-    'Classeur prêt. Enregistre-le toujours au même endroit, il remplace la version précédente.');
-  fileButton($('backup-btn'), $('backup-msg'),
-    () => new File([JSON.stringify(Object.assign({ carnet: 1, date: new Date().toISOString() }, S.exportAll()))], 'Carnet de sport - sauvegarde.json', { type: 'application/json' }),
-    'Sauvegarde prête. Garde-la dans Fichiers ou iCloud.');
+    'Classeur prêt. Enregistre-le toujours au même endroit, il remplace la version précédente.', sauvee);
+  fileButton($('sauv-btn'), $('sauv-msg'), copie, 'Sauvegarde prête. Garde-la dans Fichiers ou iCloud.', sauvee);
+  fileButton($('backup-btn'), $('backup-msg'), copie, 'Sauvegarde prête. Garde-la dans Fichiers ou iCloud.', sauvee);
   $('restore-btn').addEventListener('click', () => $('restore-file').click());
   $('restore-file').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0], msg = $('backup-msg');
