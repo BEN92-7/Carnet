@@ -4,7 +4,8 @@ window.Store = (function () {
   var K_DAYS = 'carnet-jours-v1', K_SET = 'carnet-reglages-v1', K_WAIT = 'carnet-attente-v1';
   var MENS = ['taille', 'poitrine', 'bras', 'cuisse', 'hanches', 'epaules', 'mollet'];
   var PROGS = ['full', 'cardio', 'A', 'B', 'C'];
-  var DEFAULTS = { lieu: 'hotel', eauObj: 250, poidsObj: 85, kcalObj: 2300, protObj: 150, son: true, mens: ['taille', 'poitrine', 'bras', 'cuisse'] };
+  var DEFAULTS = { lieu: 'hotel', eauObj: 250, poidsObj: 85, kcalObj: 2300, protObj: 150, son: true, mens: ['taille', 'poitrine', 'bras', 'cuisse'], auto: { on: true, journal: [] } };
+  var PHASES = ['reprise', 'seche', 'construction', 'affutage'];
 
   var days = {}, dirty = {}, remote = {}, settings = clone(DEFAULTS), setDirty = false;
   var listeners = [], db = null, ready = false, writing = false, readOnly = false, timer = null, loadT = null, started = false;
@@ -69,6 +70,27 @@ window.Store = (function () {
     }
     return r;
   }
+  // État du pilote automatique : dernier bilan, date de bascule en Construction, journal des décisions
+  function cleanAuto(a) {
+    var r = { on: true, journal: [] }, x;
+    if (!a || typeof a !== 'object') return r;
+    if (a.on === false) r.on = false;
+    ['last', 'kcalDate', 'bascule'].forEach(function (k) { if (isDay(a[k])) r[k] = a[k]; });
+    if (a.fige === true) r.fige = true;
+    if (PHASES.indexOf(a.ph) >= 0) r.ph = a.ph;
+    if (PHASES.indexOf(a.nutri) >= 0) r.nutri = a.nutri;
+    if (a.bilan && typeof a.bilan === 'object' && isDay(a.bilan.d) && Array.isArray(a.bilan.l)) {
+      r.bilan = { d: a.bilan.d, l: a.bilan.l.filter(function (s) { return typeof s === 'string' && s; }).slice(0, 6).map(function (s) { return s.slice(0, 320); }) };
+    }
+    if (Array.isArray(a.journal)) a.journal.slice(-60).forEach(function (e) {
+      if (!e || typeof e !== 'object' || !isDay(e.d) || typeof e.m !== 'string' || !e.m) return;
+      var c = { d: e.d, m: e.m.slice(0, 320) };
+      if ((x = num(e.k, 800, 6000)) !== undefined) c.k = Math.round(x);
+      if ((x = num(e.p, 20, 400)) !== undefined) c.p = Math.round(x);
+      r.journal.push(c);
+    });
+    return r;
+  }
   function cleanSettings(o) {
     var r = clone(DEFAULTS), x;
     if (!o || typeof o !== 'object') return r;
@@ -79,6 +101,7 @@ window.Store = (function () {
     if ((x = num(o.protObj, 20, 400)) !== undefined) r.protObj = Math.round(x);
     if (typeof o.son === 'boolean') r.son = o.son;
     if (Array.isArray(o.mens)) { var m = MENS.filter(function (k) { return o.mens.indexOf(k) >= 0; }); if (m.length) r.mens = m; }
+    r.auto = cleanAuto(o.auto);
     return r;
   }
   function isEmpty(doc) { return count(doc) <= 1; }

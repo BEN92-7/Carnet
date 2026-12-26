@@ -10,7 +10,7 @@
   const REPRISE = '2026-12-24';                 // premier jour noté, à l'hôtel
 
   // ----- Règles du programme, voir logic.js -----
-  const { toDate, addDays, diffDays, mondayOf, phaseOf, weekNo, planned, setsFor, sortedDays, nextSalle, defaultLieu, sessionKey, exos, stats, isDone, lastLoad, exName } = window.Logic;
+  const { toDate, addDays, diffDays, mondayOf, phases, phaseOf, isV2, variant, weekNo, planned, setsFor, sortedDays, nextSalle, defaultLieu, sessionKey, exos, stats, isDone, lastLoad, exName } = window.Logic;
 
   // ----- Affichage des dates et des nombres -----
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -184,7 +184,7 @@
       h2.append(h('span', 'k num', String(bi + 1)), document.createTextNode(b.titre), h('span', 't num', b.min + ' min'));
       sec.appendChild(h2);
       if (b.regle) sec.appendChild(h('p', 'rule', b.regle));
-      b.ex.forEach(ex => { curEx[ex.id] = ex; sec.appendChild(card(ex, setsFor(ex, ph))); });
+      b.ex.forEach(x => { const ex = variant(x, ph); curEx[ex.id] = ex; sec.appendChild(card(ex, setsFor(ex, ph))); });
       list.appendChild(sec);
     });
   }
@@ -341,6 +341,15 @@
     $('mot').textContent = C.OUV[i % C.OUV.length];
     $('mot2').textContent = C.SUITE[i % C.SUITE.length] + (f.length ? ' ' + f[i % f.length] : '');
 
+    // Bilan du pilote : visible toute la semaine du lundi où il a été fait
+    const au = st.auto || {}, bl = (au.on !== false && au.bilan && au.bilan.l.length && au.bilan.d === mondayOf(t) && cur >= au.bilan.d) ? au.bilan : null;
+    $('bilan-card').hidden = !bl;
+    if (bl && $('bilan-list').dataset.sig !== bl.d + bl.l.join('|')) {
+      $('bilan-list').dataset.sig = bl.d + bl.l.join('|'); $('bilan-list').textContent = '';
+      $('bilan-quand').textContent = 'du lundi ' + Ch.shortDay(bl.d);
+      bl.l.forEach(m => $('bilan-list').appendChild(h('li', '', m)));
+    }
+
     // Séance du jour
     const s = stats(doc, cur), se = C.LIEUX[s.key.lieu].seances[s.key.prog], isToday = cur === t;
     const repos = !doc.seance && s.key.lieu === 'salle' && !planned(cur);
@@ -348,7 +357,7 @@
     $('hs-nom').textContent = repos ? 'Repos' : se.nom;
     $('hs-etat').textContent = repos ? '' : s.fini ? 'terminée' : s.n ? s.n + ' sur ' + s.total : isToday ? 'à faire' : 'pas faite';
     $('hs-detail').textContent = repos ? 'Jour de récupération : marche, eau, sommeil. Prochaines séances lundi, mercredi et vendredi.' :
-      (se.resume ? se.resume + ', ' : '') + se.duree + (s.key.lieu === 'salle' ? ', à la salle' : ', à l\'hôtel');
+      (se.resume ? ((se.resume2 && s.key.lieu === 'salle' && isV2(phaseOf(cur))) ? se.resume2 : se.resume) + ', ' : '') + se.duree + (s.key.lieu === 'salle' ? ', à la salle' : ', à l\'hôtel');
     $('hs-go').hidden = !isToday;
     $('hs-go').textContent = repos ? 'Faire une séance quand même' : s.fini ? 'Revoir la séance' : s.n ? 'Reprendre la séance' : 'Ouvrir la séance';
 
@@ -635,15 +644,30 @@
     $('son-btn').setAttribute('aria-pressed', String(st.son));
     $('son-btn').textContent = st.son ? 'Sonnerie activée' : 'Sonnerie coupée';
     all('#mens-checks button').forEach(b => b.setAttribute('aria-pressed', String(st.mens.indexOf(b.dataset.m) >= 0)));
-    all('#phases li').forEach(li => li.classList.toggle('now', t >= li.dataset.from && t <= li.dataset.to));
+    const sigP = phases().map(p => p.from + p.to).join('|') + t;
+    if ($('phases').dataset.sig !== sigP) {
+      $('phases').dataset.sig = sigP; $('phases').textContent = '';
+      phases().forEach(p => {
+        const li = h('li'); li.classList.toggle('now', t >= p.from && t <= p.to);
+        li.append(h('b', '', p.nom), h('span', 'num', 'Du ' + Ch.shortDay(p.from) + ' au ' + Ch.shortDay(p.to)), h('span', '', p.note));
+        $('phases').appendChild(li);
+      });
+    }
+    const E = window.Auto.etat();
+    $('auto-btn').setAttribute('aria-pressed', String(E.on));
+    $('auto-btn').textContent = E.on ? 'Pilote activé' : 'Pilote en pause';
+    $('auto-etat').textContent = !E.on ? 'En pause : tes repères et les dates des phases ne bougent plus tout seuls.' :
+      E.fige ? 'Entrée en phase Construction : le ' + window.Auto.jour(E.bascule) + '.' :
+      'Entrée en phase Construction : ' + (E.bascule > E.prevue ? 'repoussée au ' : 'prévue le ') + window.Auto.jour(E.bascule) + '. Dès le ' + window.Auto.jour(E.tot) + ' si tu atteins ' + fr(st.poidsObj, 1) + ' kg, au plus tard le ' + window.Auto.jour(E.tard) + '.';
+    const sigJ = E.journal.length + '|' + (E.journal.length ? E.journal[E.journal.length - 1].d + E.journal[E.journal.length - 1].m : '');
+    if ($('auto-journal').dataset.sig !== sigJ) {
+      $('auto-journal').dataset.sig = sigJ; $('auto-journal').textContent = '';
+      E.journal.slice(-8).reverse().forEach(e => { const li = h('li'); li.append(h('time', 'num', Ch.shortDay(e.d)), document.createTextNode(e.m)); $('auto-journal').appendChild(li); });
+      $('auto-vide').hidden = E.journal.length > 0;
+    }
     if (reglBuilt) return;
     reglBuilt = true;
     C.MENS.forEach(m => { const b = h('button', 'chip', m.nom); b.type = 'button'; b.dataset.m = m.id; b.setAttribute('aria-pressed', String(st.mens.indexOf(m.id) >= 0)); $('mens-checks').appendChild(b); });
-    C.PHASES.forEach(p => {
-      const li = h('li'); li.dataset.from = p.from; li.dataset.to = p.to; li.classList.toggle('now', t >= p.from && t <= p.to);
-      li.append(h('b', '', p.nom), h('span', 'num', 'Du ' + Ch.shortDay(p.from) + ' au ' + Ch.shortDay(p.to)), h('span', '', p.note));
-      $('phases').appendChild(li);
-    });
     C.SCIENCE.forEach(s => {
       const li = h('li'), a = h('a', '', s.s);
       a.href = s.u; a.rel = 'noopener';
@@ -657,9 +681,11 @@
     if (v === null || !(v >= lim[0] && v <= lim[1])) { inp.setAttribute('aria-invalid', 'true'); return; }
     inp.removeAttribute('aria-invalid');
     const patch = {}; patch[k] = v * lim[2];
+    if (k === 'kcalObj' && Math.round(patch[k]) !== S.settings().kcalObj) patch.auto = Object.assign({}, S.settings().auto, { kcalDate: mondayOf(S.today()) });
     S.setSettings(patch);
   }));
   $('son-btn').addEventListener('click', () => S.setSettings({ son: !S.settings().son }));
+  $('auto-btn').addEventListener('click', () => { const a = S.settings().auto || {}; S.setSettings({ auto: Object.assign({}, a, { on: a.on === false }) }); });
   $('son-test').addEventListener('click', () => armBeep(0.05, true));
   $('mens-checks').addEventListener('click', e => {
     const b = e.target.closest('button[data-m]'); if (!b) return;
@@ -777,12 +803,19 @@
   let lastDay = S.today();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || S.today() === lastDay) return;
-    lastDay = S.today(); cur = lastDay; built = ''; paint();       // minuit est passé : on repart sur la fiche du jour
+    lastDay = S.today(); cur = lastDay; built = ''; pilote(); paint();       // minuit est passé : on repart sur la fiche du jour
   });
 
-  S.onChange(paint);
+  // Le bilan du lundi : fait une fois par semaine, à la première ouverture, quand le carnet a fini de charger
+  let enBilan = false;
+  function pilote() {
+    if (enBilan || S.status().code === 'wait') return;
+    enBilan = true;
+    try { window.Auto.run(); } finally { enBilan = false; }
+  }
+  S.onChange(() => { pilote(); paint(); });
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => S.dump());
-  function start(data) { S.init(data || {}); route(); initSample(); initDownloads(); initAutonome(); }
+  function start(data) { S.init(data || {}); pilote(); route(); initSample(); initDownloads(); initAutonome(); }
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 })();

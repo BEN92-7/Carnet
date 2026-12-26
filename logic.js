@@ -8,7 +8,22 @@ window.Logic = (function () {
   const diffDays = (a, b) => Math.round((toDate(a) - toDate(b)) / 86400000);
   const mondayOf = d => addDays(d, -((toDate(d).getDay() + 6) % 7));
 
-  const phaseOf = d => C.PHASES.find(p => d >= p.from && d <= p.to) || null;
+  // Les dates des phases : celles du plan, sauf l'entrée en Construction que le pilote avance ou repousse selon le poids atteint.
+  // bascule : undefined = celle des réglages, null = le plan d'origine.
+  function phases(bascule) {
+    const b = bascule !== undefined ? bascule : (S.settings().auto || {}).bascule;
+    if (!b) return C.PHASES;
+    return C.PHASES.map(p => p.id === 'seche' ? Object.assign({}, p, { to: addDays(b, -1) }) : p.id === 'construction' ? Object.assign({}, p, { from: b }) : p);
+  }
+  const phaseOf = (d, bascule) => phases(bascule).find(p => d >= p.from && d <= p.to) || null;
+  // Exercice de rechange : en seconde moitié d'année, certains exercices secondaires laissent la place à leur variante
+  const isV2 = ph => !!ph && C.AUTO.v2.indexOf(ph.id) >= 0;
+  function variant(ex, ph) {
+    if (!ex.v2 || !isV2(ph)) return ex;
+    const e = Object.assign({}, ex, ex.v2);
+    delete e.v2; if (!ex.v2.alt) delete e.alt;
+    return e;
+  }
   const weekNo = d => Math.floor(diffDays(d, C.DEBUT) / 7) + 1;
   const planned = d => C.LIEUX.salle.jours[toDate(d).getDay()] || null;
   function setsFor(ex, ph) {
@@ -42,7 +57,7 @@ window.Logic = (function () {
   }
   function exos(lieu, prog, d) {
     const ph = lieu === 'salle' ? phaseOf(d) : null, out = [];
-    C.LIEUX[lieu].seances[prog].blocs.forEach(b => b.ex.forEach(ex => out.push({ ex: ex, sets: setsFor(ex, ph) })));
+    C.LIEUX[lieu].seances[prog].blocs.forEach(b => b.ex.forEach(ex => out.push({ ex: variant(ex, ph), sets: setsFor(ex, ph) })));
     return out;
   }
   function stats(doc, d) {
@@ -66,9 +81,11 @@ window.Logic = (function () {
   }
   const exName = (() => {
     const m = {};
-    Object.keys(C.LIEUX).forEach(l => C.LIEUX[l].ordre.forEach(p => C.LIEUX[l].seances[p].blocs.forEach(b => b.ex.forEach(ex => { if (ex.unit) m[ex.id] = { nom: ex.nom, unit: ex.unit }; }))));
+    Object.keys(C.LIEUX).forEach(l => C.LIEUX[l].ordre.forEach(p => C.LIEUX[l].seances[p].blocs.forEach(b => b.ex.forEach(ex => {
+      [ex, ex.v2 ? Object.assign({}, ex, ex.v2) : null].forEach(e => { if (e && e.unit) m[e.id] = { nom: e.nom, unit: e.unit }; });
+    }))));
     return m;
   })();
 
-  return { toDate: toDate, addDays: addDays, diffDays: diffDays, mondayOf: mondayOf, phaseOf: phaseOf, weekNo: weekNo, planned: planned, setsFor: setsFor, sortedDays: sortedDays, nextSalle: nextSalle, defaultLieu: defaultLieu, sessionKey: sessionKey, exos: exos, stats: stats, isDone: isDone, lastLoad: lastLoad, exName: exName };
+  return { toDate: toDate, addDays: addDays, diffDays: diffDays, mondayOf: mondayOf, phases: phases, phaseOf: phaseOf, isV2: isV2, variant: variant, weekNo: weekNo, planned: planned, setsFor: setsFor, sortedDays: sortedDays, nextSalle: nextSalle, defaultLieu: defaultLieu, sessionKey: sessionKey, exos: exos, stats: stats, isDone: isDone, lastLoad: lastLoad, exName: exName };
 })();

@@ -6,7 +6,8 @@ window.Excel = (function () {
   const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   // L'ordre des colonnes de la feuille Charges est fixé par le modèle : les graphiques visent ces colonnes
   const EXOS = ['legext', 'fentes', 'chest', 'lat', 'shoulder', 'sdt', 'squat', 'bench', 'row', 'rdl', 'latr',
-    'dl', 'ohp', 'pull', 'bulg', 'incl', 'farm', 'gob', 'hip', 'dbb', 'dbrow', 'curl', 'tri'];
+    'dl', 'ohp', 'pull', 'bulg', 'incl', 'farm', 'gob', 'hip', 'dbb', 'dbrow', 'curl', 'tri',
+    'latc', 'legp', 'inclb', 'fsq', 'srow', 'icurl', 'otri'];
   const MENS = ['taille', 'poitrine', 'bras', 'cuisse', 'hanches', 'epaules', 'mollet'];
   const REPAS = { midi: 'Midi', soir: 'Soir', autre: 'Autre' };
 
@@ -104,14 +105,23 @@ window.Excel = (function () {
       ['Eau moyenne (litres par jour)', { f: 'IF(COUNT(Jours!$G:$G)=0,"",ROUND(AVERAGE(Jours!$G:$G),2))', v: avg(x => x.eau ? x.eau / 100 : null, 2) }],
       ['Calories moyennes notées (kcal par jour)', { f: 'IF(COUNT(Jours!$I:$I)=0,"",ROUND(AVERAGE(Jours!$I:$I),0))', v: avg(kcalOf, 0) }],
       ['Repère de calories (kcal par jour)', st.kcalObj],
-      ['Repère de protéines (g par jour)', st.protObj]
+      ['Repère de protéines (g par jour)', st.protObj],
+      ['Phase en cours', (L.phaseOf(t) || {}).nom || (t < C.DEBUT ? 'Avant le programme' : 'Programme terminé')],
+      ['Entrée en phase Construction', 'Le ' + window.Auto.jour(window.Auto.etat().bascule) + ' 2027' + (window.Auto.etat().fige ? '' : ', date encore ajustable par le pilote')],
+      ['Pilote automatique', window.Auto.etat().on ? 'Activé' : 'En pause']
     ];
+    T.Ajustements = window.Auto.etat().journal.map(e => [D(e.d), e.m, num(e.k), num(e.p)]);
 
     // Programme et sources : le contenu du carnet, pour que le classeur se suffise à lui-même
     T.Programme = [];
     Object.keys(C.LIEUX).forEach(l => C.LIEUX[l].ordre.forEach(p => C.LIEUX[l].seances[p].blocs.forEach(b => b.ex.forEach(ex => {
       T.Programme.push([C.LIEUX[l].nom, C.LIEUX[l].seances[p].nom, b.titre, ex.nom, ex.sets, ex.reps || ex.dose || null, restLabel(ex.repos),
         [ex.cue, ex.alt].filter(Boolean).join(' ') || (ex.stretch ? ex.stretch.map(k => C.STRETCH[k].nom).join(', ') : null)]);
+      if (ex.v2) {
+        const e = L.variant(ex, { id: C.AUTO.v2[0] });
+        T.Programme.push([C.LIEUX[l].nom, C.LIEUX[l].seances[p].nom, b.titre, e.nom, e.sets, e.reps || null, restLabel(e.repos),
+          'À partir de la phase Construction, à la place de : ' + ex.nom + '. ' + [e.cue, e.alt].filter(Boolean).join(' ')]);
+      }
     }))));
     T.Sources = C.SCIENCE.map(s => [s.t, s.d, s.s, s.u]);
     return T;

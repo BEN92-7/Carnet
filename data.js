@@ -82,10 +82,15 @@ window.CARNET = (function () {
             { id: 'rdl', nom: 'Soulevé de terre roumain', reps: '8 à 10', sub: 'ischios, fessiers', sets: 3, repos: 120, unit: 'kg', pas: 5,
               cue: 'Barre le long des cuisses, genoux à peine fléchis. Recule les fesses jusqu\'à mi-tibia, dos plat, puis remonte.' },
             { id: 'latr', nom: 'Élévations latérales', reps: '12 à 15', sub: 'épaules', sets: 3, repos: 75, unit: 'kg par main', pas: 1,
-              cue: 'Haltères le long du corps, monte les bras à l\'horizontale, coudes légèrement fléchis, sans élan.' } ] },
+              cue: 'Haltères le long du corps, monte les bras à l\'horizontale, coudes légèrement fléchis, sans élan.',
+              v2: { id: 'latc', nom: 'Élévations latérales à la poulie', unit: 'kg', pas: 1.25,
+                cue: 'Poulie basse, un bras à la fois, la poignée passe devant toi. Monte le bras à l\'horizontale sans élan, redescends en 2 secondes.' } } ] },
           { titre: 'Muscles profonds', min: 6, ex: [
             { id: 'plank', nom: 'Gainage planche', reps: '40 s', sub: 'abdos profonds', sets: 3, fixe: true, repos: 45,
-              cue: 'Sur les avant-bras, corps aligné, ventre rentré, fessiers serrés. Respire sans relâcher.' } ] },
+              cue: 'Sur les avant-bras, corps aligné, ventre rentré, fessiers serrés. Respire sans relâcher.',
+              v2: { id: 'kraise', nom: 'Relevés de genoux suspendu', reps: '10 à 12', sub: 'abdos, fléchisseurs de hanche', repos: 60,
+                cue: 'Suspendu à la barre, monte les genoux vers la poitrine sans élan, redescends lentement.',
+                alt: 'Prise qui lâche : fais-les sur la chaise romaine, avant-bras posés.' } } ] },
           calm(['quadriceps', 'ischios', 'pectoraux', 'dos'])
         ]
       },
@@ -103,9 +108,14 @@ window.CARNET = (function () {
               cue: 'Prise un peu plus large que les épaules. Tire la barre vers le haut de la poitrine, coudes vers le bas.',
               alt: 'Passe aux tractions dès que tu en tiens 8 propres.' },
             { id: 'bulg', nom: 'Fentes bulgares', reps: '8 à 10', sub: 'par jambe · quadriceps, fessiers', sets: 3, repos: 90, unit: 'kg par main', pas: 2,
-              cue: 'Pied arrière posé sur un banc. Descends à la verticale, genou avant dans l\'axe du pied.' },
+              cue: 'Pied arrière posé sur un banc. Descends à la verticale, genou avant dans l\'axe du pied.',
+              v2: { id: 'legp', nom: 'Presse à cuisses', reps: '10 à 12', sub: 'quadriceps, fessiers', repos: 120, unit: 'kg', pas: 10,
+                cue: 'Pieds largeur d\'épaules au milieu du plateau. Descends jusqu\'à avoir les genoux à 90°, bas du dos collé au siège, et remonte sans verrouiller les genoux.' } },
             { id: 'incl', nom: 'Développé incliné haltères', reps: '8 à 10', sub: 'haut des pectoraux', sets: 3, repos: 120, unit: 'kg par main', pas: 2,
-              cue: 'Banc à 30°. Descends les haltères au niveau de la poitrine, pousse sans claquer les coudes.' } ] },
+              cue: 'Banc à 30°. Descends les haltères au niveau de la poitrine, pousse sans claquer les coudes.',
+              v2: { id: 'inclb', nom: 'Développé incliné barre', reps: '6 à 8', repos: 150, unit: 'kg', pas: 2.5,
+                cue: 'Banc à 30°, omoplates serrées. Descends la barre sur le haut de la poitrine, pousse à la verticale.',
+                alt: 'Sans pareur, garde les haltères.' } } ] },
           { titre: 'Muscles profonds', min: 6, ex: [
             { id: 'farm', nom: 'Marche du fermier', reps: '30 m', sub: 'gainage, avant-bras, trapèzes', sets: 3, fixe: true, repos: 75, unit: 'kg par main', pas: 2,
               cue: 'Haltères lourds, épaules basses, buste droit, petits pas rapides. Tu connais ce geste de l\'Hyrox.' } ] },
@@ -113,23 +123,33 @@ window.CARNET = (function () {
         ]
       },
       C: {
-        nom: 'Séance C', court: 'Séance C', jour: 'vendredi', duree: '60 min', resume: 'Squat goblet, hip thrust, haltères',
+        nom: 'Séance C', court: 'Séance C', jour: 'vendredi', duree: '60 min', resume: 'Squat goblet, hip thrust, haltères', resume2: 'Squat avant, hip thrust, poulies',
         blocs: [
           warm('squat goblet'),
           { titre: 'Force', min: 45, ex: [
             { id: 'gob', nom: 'Squat goblet', reps: '10 à 12', sub: 'quadriceps', sets: 3, main: true, repos: 120, unit: 'kg', pas: 2,
               cue: 'Un haltère lourd contre la poitrine, coudes vers le bas. Descends entre tes genoux, buste droit.',
-              alt: 'Haltère trop léger : presse à cuisses ou squat avant.' },
+              alt: 'Haltère trop léger : presse à cuisses ou squat avant.',
+              v2: { id: 'fsq', nom: 'Squat avant barre', reps: '6 à 8', repos: 150, unit: 'kg', pas: 2.5,
+                cue: 'Barre posée sur l\'avant des épaules, coudes hauts. Descends buste droit, genoux dans l\'axe des pieds.',
+                alt: 'Poignets trop raides : croise les bras sur la barre, ou garde le squat goblet avec un haltère plus lourd.' } },
             { id: 'hip', nom: 'Hip thrust barre', reps: '8 à 12', sub: 'fessiers, ischios', sets: 3, main: true, repos: 120, unit: 'kg', pas: 5,
               cue: 'Haut du dos sur un banc, barre sur les hanches. Monte le bassin, serre les fessiers une seconde en haut.' },
             { id: 'dbb', nom: 'Développé couché haltères', reps: '8 à 10', sub: 'pectoraux, triceps', sets: 3, repos: 120, unit: 'kg par main', pas: 2,
               cue: 'Haltères au-dessus de la poitrine, omoplates serrées. Descends en contrôlant, coudes à 45°.' },
             { id: 'dbrow', nom: 'Rowing haltère un bras', reps: '8 à 12', sub: 'par bras · dos', sets: 3, repos: 90, unit: 'kg', pas: 2,
-              cue: 'Une main et un genou sur le banc, dos plat. Tire l\'haltère vers la hanche, sans tourner le buste.' },
+              cue: 'Une main et un genou sur le banc, dos plat. Tire l\'haltère vers la hanche, sans tourner le buste.',
+              v2: { id: 'srow', nom: 'Tirage horizontal à la poulie', reps: '8 à 12', sub: 'dos, biceps', repos: 90, unit: 'kg', pas: 5,
+                cue: 'Assis, dos droit, genoux un peu fléchis. Tire la poignée vers le nombril en serrant les omoplates, reviens bras tendus sans arrondir le dos.' } },
             { id: 'curl', nom: 'Curl haltères', reps: '10 à 12', sub: 'biceps', sets: 3, repos: 60, unit: 'kg par main', pas: 1,
-              cue: 'Coudes collés au corps, monte sans balancer. Enchaîne avec les triceps pour gagner du temps.' },
+              cue: 'Coudes collés au corps, monte sans balancer. Enchaîne avec les triceps pour gagner du temps.',
+              v2: { id: 'icurl', nom: 'Curl incliné haltères',
+                cue: 'Banc incliné à 60°, bras qui pendent derrière le buste. Monte sans avancer les coudes. Enchaîne avec les triceps.' } },
             { id: 'tri', nom: 'Extension triceps à la poulie', reps: '10 à 12', sub: 'triceps', sets: 3, repos: 60, unit: 'kg', pas: 2.5,
-              cue: 'Coudes fixes le long du corps, tends les bras vers le bas, remonte en contrôlant.' } ] },
+              cue: 'Coudes fixes le long du corps, tends les bras vers le bas, remonte en contrôlant.',
+              v2: { id: 'otri', nom: 'Extension triceps au-dessus de la tête',
+                cue: 'Dos à la poulie haute, corde derrière la nuque, coudes près des oreilles. Tends les bras vers l\'avant sans bouger les coudes.',
+                alt: 'Poulie prise : un haltère tenu à deux mains derrière la tête.' } } ] },
           { titre: 'Muscles profonds', min: 5, ex: [
             { id: 'side', nom: 'Gainage latéral', reps: '30 s', sub: 'par côté · obliques', sets: 3, fixe: true, repos: 30,
               cue: 'Sur un avant-bras, corps aligné de la tête aux pieds, hanche haute.' } ] },
@@ -150,6 +170,21 @@ window.CARNET = (function () {
     { id: 'affutage', nom: 'Affûtage', from: '2027-10-18', to: '2027-12-26', sets: 3,
       note: 'Trois séries, charges maintenues, léger déficit. Le muscle construit devient visible.' }
   ];
+
+  // Pilote automatique : ce que le carnet décide seul chaque lundi, et dans quelles limites.
+  // cible = évolution du poids visée, en kilos par semaine. entree = calories ajoutées en entrant dans la phase.
+  var AUTO = {
+    tot: '2027-03-08', tard: '2027-07-12',      // la phase Construction démarre entre ces deux lundis, selon le poids atteint
+    marge: 0.5,                                 // objectif tenu pour atteint à un demi-kilo près
+    pas: 150, plancher: 1800, plafond: 4000,    // calories : un cran à la fois, jamais sous le plancher
+    attente: 14,                                // jours laissés au poids pour réagir avant un nouvel ajustement
+    entree: { reprise: 0, seche: 0, construction: 450, affutage: -300 },
+    // reprise : le pilote observe, et ne remonte les calories que si la perte dépasse 1 kg par semaine (l'eau des premiers jours fausse la courbe)
+    cible: { reprise: [-1, null], seche: [-0.7, -0.3], construction: [0, 0.25], affutage: [-0.5, -0.15] },
+    v2: ['construction', 'affutage'],           // phases où les exercices secondaires de rechange sont en place
+    entrainement: { seche: 'trois séries par exercice', construction: 'quatre séries sur les deux premiers exercices et huit exercices secondaires renouvelés',
+      affutage: 'trois séries, en gardant les charges atteintes' }
+  };
 
   var MENS = [
     { id: 'taille', nom: 'Tour de taille' }, { id: 'poitrine', nom: 'Poitrine' }, { id: 'bras', nom: 'Bras' },
@@ -195,12 +230,16 @@ window.CARNET = (function () {
     { t: 'Perdre lentement pour garder le muscle', d: 'Des sportifs qui perdaient 0,7 % de leur poids par semaine ont gagné de la masse maigre, ceux qui perdaient deux fois plus vite n\'en ont pas gagné. L\'objectif reste donc à 0,5 kg par semaine.',
       s: 'Garthe et collègues, International Journal of Sport Nutrition and Exercise Metabolism, 2011', u: 'https://pubmed.ncbi.nlm.nih.gov/21558571/' },
     { t: 'Le sommeil protège le muscle pendant la perte de gras', d: 'À régime égal, des nuits de 5 h 30 ont réduit de 55 % la part de gras dans le poids perdu par rapport à des nuits de 8 h 30. Petite étude de 10 adultes, mais le signal est net.',
-      s: 'Nedeltcheva et collègues, Annals of Internal Medicine, 2010', u: 'https://pubmed.ncbi.nlm.nih.gov/20921542/' }
+      s: 'Nedeltcheva et collègues, Annals of Internal Medicine, 2010', u: 'https://pubmed.ncbi.nlm.nih.gov/20921542/' },
+    { t: 'Changer une partie des exercices, pas trop souvent', d: 'Faire varier certains exercices de façon planifiée peut aider le muscle et la force, mais en changer trop souvent freine les progrès. Les gros mouvements restent donc toute l\'année, et huit exercices secondaires changent une seule fois, à l\'entrée en phase Construction.',
+      s: 'Kassiano et collègues, Journal of Strength and Conditioning Research, 2022', u: 'https://pubmed.ncbi.nlm.nih.gov/35438660/' },
+    { t: 'Prendre du poids lentement en phase Construction', d: 'Chez des pratiquants entraînés, prendre du poids plus vite a surtout accéléré la prise de gras, sans épaissir davantage les muscles mesurés. Le pilote vise donc au plus 0,25 kg par semaine. Petite étude, 17 personnes sur 8 semaines.',
+      s: 'Helms et collègues, Sports Medicine Open, 2023', u: 'https://pubmed.ncbi.nlm.nih.gov/37914977/' }
   ];
 
   return {
     DEBUT: '2027-01-11', FIN: '2027-12-26', SEANCES_AN: 150,
-    LIEUX: { hotel: HOTEL, salle: SALLE }, PHASES: PHASES, MENS: MENS,
+    LIEUX: { hotel: HOTEL, salle: SALLE }, PHASES: PHASES, AUTO: AUTO, MENS: MENS,
     STRETCH: {"mollets": {"nom": "Mollets", "dur": "30 s par jambe", "cue": "Mains au mur, jambe arrière tendue, talon collé au sol. Avance le bassin.", "svg": "<svg class=\"fig\" viewBox=\"0 0 120 100\" role=\"img\" aria-label=\"Étirement du mollet : mains au mur, jambe arrière tendue, talon au sol\"><line x1=\"6\" y1=\"93\" x2=\"114\" y2=\"93\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"2\" stroke-linecap=\"round\"/><polyline points=\"107,8 107,93\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"4\" stroke-linecap=\"round\"/><polyline points=\"58,52 44,71\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"44,71 31,89\" style=\"stroke:var(--mark)\" stroke-width=\"6.5\" stroke-linecap=\"round\" fill=\"none\"/><polyline points=\"31,89 40,90\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"58,52 76,68 73,89 82,90\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"58,52 72,26\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"77\" cy=\"15\" r=\"7\" fill=\"currentColor\"/><polyline points=\"72,26 89,34 104,30\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"}, "quadriceps": {"nom": "Quadriceps", "dur": "30 s par jambe", "cue": "Debout, une main sur un appui. Attrape ta cheville et amène le talon vers la fesse, genoux serrés.", "svg": "<svg class=\"fig\" viewBox=\"0 0 120 100\" role=\"img\" aria-label=\"Étirement du quadriceps : debout, une main tient la cheville, talon vers la fesse\"><line x1=\"6\" y1=\"93\" x2=\"114\" y2=\"93\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"2\" stroke-linecap=\"round\"/><polyline points=\"101,18 101,93\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"4\" stroke-linecap=\"round\"/><polyline points=\"58,52 59,71 58,89 67,90\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"58,52 49,73\" style=\"stroke:var(--mark)\" stroke-width=\"6.5\" stroke-linecap=\"round\" fill=\"none\"/><polyline points=\"49,73 37,58 33,52\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"58,52 58,26\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"58\" cy=\"15\" r=\"7\" fill=\"currentColor\"/><polyline points=\"58,26 46,42 38,57\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"58,26 78,37 98,33\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"}, "ischios": {"nom": "Ischio-jambiers", "dur": "2 × 30 s", "cue": "Assis, jambes tendues. Penche le buste vers tes pieds en gardant le dos plat.", "svg": "<svg class=\"fig\" viewBox=\"0 0 120 100\" role=\"img\" aria-label=\"Étirement des ischio-jambiers : assis jambes tendues, buste penché vers les pieds\"><line x1=\"6\" y1=\"93\" x2=\"114\" y2=\"93\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"2\" stroke-linecap=\"round\"/><polyline points=\"38,86 68,87\" style=\"stroke:var(--mark)\" stroke-width=\"6.5\" stroke-linecap=\"round\" fill=\"none\"/><polyline points=\"68,87 98,88 100,76\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"38,86 62,56\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><circle cx=\"69\" cy=\"47\" r=\"7\" fill=\"currentColor\"/><polyline points=\"62,56 80,68 95,78\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"}, "fessiers": {"nom": "Fessiers", "dur": "30 s par côté", "cue": "Allongé sur le dos, ramène un genou vers l'épaule opposée. L'autre jambe reste au sol.", "svg": "<svg class=\"fig\" viewBox=\"0 0 120 100\" role=\"img\" aria-label=\"Étirement du fessier : allongé sur le dos, un genou ramené vers la poitrine\"><line x1=\"6\" y1=\"93\" x2=\"114\" y2=\"93\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"82\" r=\"7\" fill=\"currentColor\"/><polyline points=\"27,85 62,86\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"62,86 106,88 108,77\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"62,86 56,72\" style=\"stroke:var(--mark)\" stroke-width=\"6.5\" stroke-linecap=\"round\" fill=\"none\"/><polyline points=\"56,72 50,59 72,53 74,45\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"27,85 36,67 51,61\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"}, "pectoraux": {"nom": "Pectoraux", "dur": "30 s par côté", "cue": "Avant-bras contre un montant, coude à hauteur d'épaule. Tourne le buste à l'opposé.", "svg": "<svg class=\"fig\" viewBox=\"0 0 120 100\" role=\"img\" aria-label=\"Étirement du pectoral : avant-bras contre un montant, buste tourné à l'opposé\"><line x1=\"6\" y1=\"93\" x2=\"114\" y2=\"93\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"2\" stroke-linecap=\"round\"/><polyline points=\"87,4 87,93\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"15\" r=\"7\" fill=\"currentColor\"/><polyline points=\"50,28 50,57\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"50,57 43,90\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"50,57 57,90\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"38,29 50,28\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"50,28 62,29\" style=\"stroke:var(--mark)\" stroke-width=\"6.5\" stroke-linecap=\"round\" fill=\"none\"/><polyline points=\"62,29 81,29 81,9\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"38,29 34,45 37,59\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M66 47 Q52 56 36 49\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" fill=\"none\"/><polygon points=\"31,46 41,45 38,54\" fill=\"currentColor\"/></svg>"}, "dos": {"nom": "Dos", "dur": "1 min", "cue": "À genoux, fesses sur les talons. Allonge les bras loin devant et laisse descendre le front.", "svg": "<svg class=\"fig\" viewBox=\"0 0 120 100\" role=\"img\" aria-label=\"Étirement du dos : à genoux, fesses sur les talons, bras allongés loin devant\"><line x1=\"6\" y1=\"93\" x2=\"114\" y2=\"93\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"2\" stroke-linecap=\"round\"/><polyline points=\"62,89 22,90\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><polyline points=\"28,70 62,89\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M28 70 Q52 60 73 78\" style=\"stroke:var(--mark)\" stroke-width=\"6.5\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"84\" cy=\"83\" r=\"7\" fill=\"currentColor\"/><polyline points=\"73,78 92,86 110,89\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>"}},
     OUV: OUV, SUITE: SUITE, SCIENCE: SCIENCE
   };

@@ -42,6 +42,11 @@
     <p class="muted">Dans Safari, touche le bouton Partager puis « Sur l'écran d'accueil ». Fais-le avant de noter quoi que ce soit : le carnet installé a sa propre mémoire, séparée de celle de Safari.</p>
   </article>
 
+  <article class="card" id="bilan-card" hidden>
+    <h3>Bilan <small id="bilan-quand">du lundi</small></h3>
+    <ul class="bilan" id="bilan-list"></ul>
+  </article>
+
   <article class="card" id="c-seance">
     <h3>Séance <small id="hs-quand">du jour</small></h3>
     <p class="big"><span id="hs-nom">Séance complète</span> <small id="hs-etat">à faire</small></p>
@@ -97,7 +102,7 @@
   <article class="card">
     <h3>Poids <small>le matin, à jeun</small></h3>
     <div class="field">
-      <input type="text" class="n" id="poids-in" inputmode="decimal" placeholder="92,0" autocomplete="off" maxlength="5" aria-label="Poids en kilos">
+      <input type="text" class="n" id="poids-in" inputmode="decimal" placeholder="80,0" autocomplete="off" maxlength="5" aria-label="Poids en kilos">
       <span class="u">kg</span>
       <span class="muted" id="poids-hint"></span>
     </div>
@@ -214,8 +219,16 @@
     <h3>Objectifs</h3>
     <div class="set-row"><label for="o-poids">Poids visé<small>Première étape conseillée : 85 kg</small></label><input type="text" class="n" id="o-poids" data-set="poidsObj" inputmode="decimal" autocomplete="off" maxlength="5"><span class="muted">kg</span></div>
     <div class="set-row"><label for="o-eau">Eau par jour</label><input type="text" class="n" id="o-eau" data-set="eauObj" inputmode="decimal" autocomplete="off" maxlength="4"><span class="muted">L</span></div>
-    <div class="set-row"><label for="o-kcal">Calories par jour<small>Repère de départ pour perdre 0,5 kg par semaine. Si tu perds plus de 0,7 kg, remonte de 150.</small></label><input type="text" class="n" id="o-kcal" data-set="kcalObj" inputmode="numeric" autocomplete="off" maxlength="4"><span class="muted">kcal</span></div>
-    <div class="set-row"><label for="o-prot">Protéines par jour<small>1,6 g par kilo de poids de corps</small></label><input type="text" class="n" id="o-prot" data-set="protObj" inputmode="numeric" autocomplete="off" maxlength="3"><span class="muted">g</span></div>
+    <div class="set-row"><label for="o-kcal">Calories par jour<small>Réglé chaque lundi par le pilote d'après ta courbe de poids. Tu peux le corriger à la main.</small></label><input type="text" class="n" id="o-kcal" data-set="kcalObj" inputmode="numeric" autocomplete="off" maxlength="4"><span class="muted">kcal</span></div>
+    <div class="set-row"><label for="o-prot">Protéines par jour<small>1,6 g par kilo de poids de corps, suivi par le pilote</small></label><input type="text" class="n" id="o-prot" data-set="protObj" inputmode="numeric" autocomplete="off" maxlength="3"><span class="muted">g</span></div>
+  </article>
+  <article class="card">
+    <h3>Pilote automatique</h3>
+    <p class="muted">Chaque lundi, le carnet relit tes pesées et tes repas, puis règle seul tes calories, tes protéines et la date d'entrée en phase Construction. Il attend qu'une tendance soit nette avant d'agir, ne baisse tes calories que si tes repas notés suivent le repère, et ne descend jamais sous 1 800 kcal.</p>
+    <button class="chip" type="button" id="auto-btn" aria-pressed="true">Pilote activé</button>
+    <p class="muted" id="auto-etat"></p>
+    <ul class="bilan" id="auto-journal"></ul>
+    <p class="muted" id="auto-vide">Ses décisions s'afficheront ici, à partir du 11 janvier 2027.</p>
   </article>
   <article class="card">
     <h3>Sonnerie de fin de repos</h3>
@@ -280,6 +293,7 @@
 <script src="data.js"></script>
 <script src="store.js"></script>
 <script src="logic.js"></script>
+<script src="auto.js"></script>
 <script src="charts.js"></script>
 <script src="modele.js"></script>
 <script src="excel.js"></script>
